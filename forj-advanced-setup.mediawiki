@@ -1,0 +1,116 @@
+* Setup an fresh Ubuntu 12.04 system on your cloud account (private/public)
+* Checkout the repos:
+  sudo apt-get update
+  sudo apt-get upgrade
+  sudo apt-get -y install vim git wget
+  git config --global http.sslVerify false
+  git clone https://review.forj.io/p/forj-oss/maestro
+  git clone https://review.forj.io/p/forj-oss/redstone
+* If you’re behind a proxy, setup your proxy environment
+ sudo -i
+ _PROXY=http://web-proxy-pa.hpl.hp.com:8080
+ if [ -n "$_PROXY" ] && [ "$(grep -i http_proxy /etc/environment)" = "" ]
+ then
+   set -x
+   echo "export HTTP_PROXY=$_PROXY
+   export http_proxy=$_PROXY
+   export HTTPS_PROXY=$_PROXY
+   export https_proxy=$_PROXY
+   export FTP_PROXY=$_PROXY
+   export no_proxy=localhost,127.0.0.1,10.0.0.1,169.254.169.254" >> /etc/environment
+   source /etc/environment
+   echo "Acquire::http::proxy \"$_PROXY\";
+   Acquire::https::proxy \"$_PROXY\";
+   Acquire::ftp::proxy \"$_PROXY\";"  >/etc/apt/apt.conf
+   set +x
+ fi        
+* setup puppet
+ sudo bash maestro/puppet/install_puppet.sh
+ sudo bash maestro/puppet/install_modules.sh
+* login to openstack account and setup a keypair and new security group (ie; private)
+* copy pem file from keypair to ~/.ssh/nova
+* login to openstack account and create a new network called private
+* create a private router called private-router
+* configure external network on new private network by adding ext-net, add interface to router
+* configure port rules :
+{| class="wikitable"
+|-
+! Port !! usage !! protocol
+|-
+| 22 || SSH: '''needed''' for initial configuration of the instance || tcp
+|-
+| 80 || HTTP: Not sure this is needed but helpful || tcp
+|-
+| 443 || HTTPS: Not sure this is needed but helpful || tcp
+|-
+| 3131 || kit nodejs services  || tcp
+|-
+| 3000 || Puppet dashboard || tcp
+|-
+| 3000 || Rails WebBrick internal server || tcp
+|-
+| 3131-3135 || range for backend REST services || tcp
+|-
+| 3134 || Forj.mon (REST services) || tcp
+|-
+| 4505 || Salt client communications || tcp
+|-
+| 4006 || Salt Master communications || tcp
+|-
+| 5000 || Openstack KEYSTONE authentication || tcp
+|-
+| 5666 || Nagios NRPE agent || tcp
+|-
+| 8000 || communicate with the heat-api-cfn server || tcp
+|-
+| 8081 || used by graphite service on util nodes. || tcp
+|-
+| 8003 || communicate with the heat-api-cloudwatch server || tcp
+|-
+| 8080 || Often used for HTTP in heat instances, using it on nexus || tcp
+|-
+| 8125 || Port that listen Statsd (graphite) to store new data from zuul || udp
+|-
+| 8139 || Puppet client communications || tcp
+|-
+| 8140 || Puppet master communications || tcp
+|-
+| 8773 || Openstack EC2 (Amazon WebServices) || tcp
+|-
+| 8774 || Openstack COMPUTE service || tcp
+|-
+| 8776 || Openstack VOLUME service || tcp
+|-
+| 9292 || Openstack IMAGE service || tcp
+|-
+| 29418 || Git SSH communications || tcp
+|-
+| 35357 || Openstack NETWORK control || tcp
+|}
+* Install gardener requirements (includes hpcloud cli)
+  export PUPPET_MODULES=/etc/puppet/modules:$(pwd)/maestro/puppet/modules
+  sudo -i puppet apply $PUPPET_FLAGS --modulepath=$PUPPET_MODULES -e "include gardener::requirements"
+* Configure hpcloud cli, make sure to use account:edit to configure catalog names for cli, if using public cloud, this is not required.
+ hpcloud account:setup hplabs --userpass
+ hpcloud account:edit hplabs ssl_verify_peer=false
+ hpcloud account:edit hplabs catalog_compute=nova catalog_networking=neutron catalog_block_storage=cinder
+ hpcloud account:use hplabs
+* run some hpcloud cli test
+ hpcloud images
+ hpcloud flavors
+ hpcloud servers
+ hpcloud ipaddress
+
+* add private keypair
+ hpcloud keypairs:private:add nova ~/.ssh/nova
+* configure a boot config file, see build/README.md
+* setup a forge:
+  cd ~/git/maestro/build
+  bin/build.sh --build_ID maestro.02 --box-name maestro \
+               --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
+               --build-config box
+               --setBranch master
+
+* NOTE: soon this should all be simplified with forj cli: 
+  gem install forj
+  forj boot <blueprint> on <hpcloud cli account>
