@@ -1,2 +1,3 @@
-Welcome to the forj-playground wiki!
-[forj advanced setup]
+Welcome to my notes.
+
+[[forj advanced setup]]
