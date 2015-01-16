@@ -4,7 +4,6 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 * Install ruby1.9.1
   $ apt-get -y update
   $ sudo apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev git -y
-  $ sudo gem install forj (sudo -E ruby1.9.1 -S gem install forj --version 1.0.1)
 * Checkout the repos:
   sudo apt-get update
   sudo apt-get upgrade
