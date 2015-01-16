@@ -107,6 +107,7 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 
 * add private keypair
  hpcloud keypairs:private:add nova ~/.ssh/nova
+
 * configure a boot config file, see build/README.md
   TODO: Gargola will be contributing some steps on setting up infra project.
 
@@ -117,4 +118,45 @@ Today we have a limitation with the forj cli not having a provider fully impleme
                --build-config box
                --setBranch master
 
+-GARGOLA-
 
+Using build.sh to create kits on cloud providers other than HP Helion Public Cloud
+
+* Configure hpcloud cli, make sure to use account:edit to configure catalog names for hpcloud cli, if using public cloud, this is not required.
+ hpcloud account:setup 'account' --userpass
+ hpcloud account:edit 'account' ssl_verify_peer=false
+ hpcloud account:edit 'account' catalog_compute=nova catalog_networking=neutron catalog_block_storage=cinder
+ hpcloud account:use 'account'
+
+* Run some hpcloud cli tests
+ hpcloud images
+ hpcloud flavors
+ hpcloud servers
+ hpcloud ipaddress
+
+* Building your own private infra project
+
+ <labs_infra> directory structure
+  ./build
+  ./build/boxes
+  ./build/boxes/maestro
+  ./build/boxes/maestro/cloud-init
+
+ <labs_infra> files
+  ./build/boxes/maestro/README.md
+  ./build/boxes/maestro/maestro.box.master.env
+  ./build/boxes/maestro/cloud-init/15-forj-fog.sh
+
+ Setup credentials
+  $ export GITBRANCH=master
+  $ mkdir -p ~/.cache/forj/
+  $ echo "HPCLOUD_OS_USER='Your-HPCloud-Login' 
+  HPCLOUD_OS_KEY='Your-HPCloud-Password'" | gzip | base64 -w0 > ~/.cache/forj/${GITBRANCH}.forj-13.5.g64
+
+ Kick off a Forge
+  cd ~/git/maestro/build
+  bin/build.sh --build_ID maestro.'id' --box-name maestro \
+               --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
+               --build-config box
+               --setBranch master
+ NOTE: The 'id' for the instance needs to be specified by you, e. g. maestro.01
