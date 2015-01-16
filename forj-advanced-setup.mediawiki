@@ -1,4 +1,10 @@
+Today we have a limitation with the forj cli not having a provider fully implemented for private cloud, but this should be possible to bypass with older version of the cli build.sh code.  This article will help you setup a private infra project with info needed to boot into a private openstack based cloud.
+
 * Setup an fresh Ubuntu 12.04 system on your cloud account (private/public)
+* Install ruby1.9.1
+  $ apt-get -y update
+  $ sudo apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev git -y
+  $ sudo gem install forj
 * Checkout the repos:
   sudo apt-get update
   sudo apt-get upgrade
@@ -87,9 +93,9 @@
 |-
 | 35357 || Openstack NETWORK control || tcp
 |}
-* Install gardener requirements (includes hpcloud cli)
-  export PUPPET_MODULES=/etc/puppet/modules:$(pwd)/maestro/puppet/modules
-  sudo -i puppet apply $PUPPET_FLAGS --modulepath=$PUPPET_MODULES -e "include gardener::requirements"
+* We can install the forj cli with this command, this will also install an hpcloud cli:
+ sudo -E ruby1.9.1 -S gem install forj --version 1.0.1
+
 * Configure hpcloud cli, make sure to use account:edit to configure catalog names for cli, if using public cloud, this is not required.
  hpcloud account:setup hplabs --userpass
  hpcloud account:edit hplabs ssl_verify_peer=false
@@ -104,6 +110,8 @@
 * add private keypair
  hpcloud keypairs:private:add nova ~/.ssh/nova
 * configure a boot config file, see build/README.md
+  TODO: Gargola will be contributing some steps on setting up infra project.
+
 * setup a forge:
   cd ~/git/maestro/build
   bin/build.sh --build_ID maestro.02 --box-name maestro \
@@ -111,6 +119,4 @@
                --build-config box
                --setBranch master
 
-* NOTE: soon this should all be simplified with forj cli: 
-  gem install forj
-  forj boot <blueprint> on <hpcloud cli account>
+
