@@ -30,9 +30,7 @@ Today we have a limitation with the forj cli not having a provider fully impleme
    Acquire::ftp::proxy \"$_PROXY\";"  >/etc/apt/apt.conf
    set +x
  fi        
-* setup puppet
- sudo bash maestro/puppet/install_puppet.sh
- sudo bash maestro/puppet/install_modules.sh
+
 * login to openstack account and setup a keypair and new security group (ie; private)
 * copy pem file from keypair to ~/.ssh/nova
 * login to openstack account and create a new network called private
