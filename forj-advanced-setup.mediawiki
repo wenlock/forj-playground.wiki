@@ -32,7 +32,8 @@ Today we have a limitation with the forj cli not having a provider fully impleme
  fi        
 
 * login to openstack account and setup a keypair and new security group (ie; private)
-* copy pem file from keypair to ~/.ssh/nova
+* copy pem file from keypair to ~/.ssh/nova, update the permissions to 600
+  chmod 600 ~/.ssh/nova
 * login to openstack account and create a new network called private
 * create a private router called private-router
 * configure external network on new private network by adding ext-net, add interface to router
