@@ -118,7 +118,7 @@ Today we have a limitation with the forj cli not having a provider fully impleme
                --build-config box
                --setBranch master
 
--GARGOLA-
+-GARGOLA's Work in Progress-
 
 Using build.sh to create kits on cloud providers other than HP Helion Public Cloud
 
