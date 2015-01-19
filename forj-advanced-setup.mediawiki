@@ -137,7 +137,6 @@ Put the pem file into ~/.ssh
  ./build/boxes/maestro/cloud-init/15-forj-fog.sh
 
 ===Kick off a Forge.===
-Make sure you have a copy of maestro's repo available.
  $ cd ~/path/to/maestro/build
  $ bin/build.sh --build_ID maestro.'id' --box-name maestro \
                --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
