@@ -2,10 +2,10 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 
 ==The cloud==
 ===Configure the private OpenStack based cloud===
-* Login to openstack account and setup a keypair and new security group (i.e.; private).
+* Login to OpenStack account and setup a keypair and a new security group (i.e.; private).
 * Create a new network called private.
 * Create a private router called private-router.
-* Configure external network on new private network by adding ext-net, add interface to router.
+* Configure external network on new private network by adding ext-net, add an interface to the router.
 * Configure port rules:
 {| class="wikitable"
 |-
