@@ -1,6 +1,6 @@
 Today we have a limitation with the forj cli not having a provider fully implemented for private cloud, but this should be possible to bypass through the use of ''build.sh''. This article will help you setup a private infra project with info needed to boot into a private openstack based cloud.
 
-==The cloud==
+==The cloud.==
 ===Configure the private OpenStack based cloud.===
 * Login to openstack account and setup a keypair and new security group (ie; private).
 * Create a new network called private.
@@ -62,8 +62,8 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 | 35357 || Openstack NETWORK control || tcp
 |}
 
-==The box==
-===OS===
+==The box.==
+===OS.===
 Setup an fresh Ubuntu 12.04 system on your cloud account (private/public)
  $ sudo apt-get update -y
  $ sudo apt-get upgrade
@@ -110,7 +110,7 @@ If you’re behind a proxy, setup your proxy environment.
 ===Setup the key.===
 Put the pem file into ~/.ssh
  $ chmod 0600 ~/.ssh/'key_name'
-'''NOTE:''' update the permissions to 0600.
+'''NOTE:''' The previous line will allow you to update the permissions to 0600, what is a must.
 
 ===Checkout maestro's repo.===
  $ sudo apt-get install git -y
