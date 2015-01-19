@@ -1,7 +1,7 @@
 Today we have a limitation with the forj cli not having a provider fully implemented for private cloud, but this should be possible to bypass through the use of ''build.sh''. This article will help you setup a private infra project with info needed to boot into a private openstack based cloud.
 
 ==The cloud==
-===Configure the private OpenStack based cloud.===
+===Configure the private OpenStack based cloud===
 * Login to openstack account and setup a keypair and new security group (i.e.; private).
 * Create a new network called private.
 * Create a private router called private-router.
