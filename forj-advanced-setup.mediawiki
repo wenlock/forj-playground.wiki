@@ -71,7 +71,7 @@ Setup a fresh Ubuntu 12.04 system on your cloud account (private/public)
 ===Configure the proxy (optional)===
 If you’re behind a proxy, setup your proxy environment.
  $ sudo -i
- _PROXY=http://web-proxy-pa.hpl.hp.com:8080
+ $ _PROXY=http://web-proxy-pa.hpl.hp.com:8080
  if [ -n "$_PROXY" ] && [ "$(grep -i http_proxy /etc/environment)" = "" ]
  then
    set -x
@@ -84,7 +84,7 @@ If you’re behind a proxy, setup your proxy environment.
    source /etc/environment
    echo "Acquire::http::proxy \"$_PROXY\";
    Acquire::https::proxy \"$_PROXY\";
-   Acquire::ftp::proxy \"$_PROXY\";"  >/etc/apt/apt.conf
+   Acquire::ftp::proxy \"$_PROXY\";" > /etc/apt/apt.conf
    set +x
  fi
 
