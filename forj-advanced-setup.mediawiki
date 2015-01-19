@@ -108,9 +108,9 @@ If you’re behind a proxy, setup your proxy environment.
   $ hpcloud ipaddress
 
 ===Setup the key===
-Put the pem file into ~/.ssh
- $ chmod 0600 ~/.ssh/'key_name'
-'''NOTE:''' The previous line will allow you to update the permissions to 0600, what is a must.
+Put the .pub and .pem files into ~/.hpcloud/keypairs
+ $ chmod 0600 ~/.hpcloud/keypairs/'key_name'.*
+'''NOTE:''' The previous line will allow you to update the files' permissions to 0600, what is a must.
 
 ===Checkout maestro's repo===
  $ sudo apt-get install git -y
