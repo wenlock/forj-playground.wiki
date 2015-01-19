@@ -2,7 +2,7 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 
 ==The cloud.==
 ===Configure the private OpenStack based cloud.===
-* Login to openstack account and setup a keypair and new security group (ie; private).
+* Login to openstack account and setup a keypair and new security group (i.e.; private).
 * Create a new network called private.
 * Create a private router called private-router.
 * Configure external network on new private network by adding ext-net, add interface to router.
@@ -142,4 +142,4 @@ Put the pem file into ~/.ssh
                --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
                --build-config box
                --setBranch master
-'''NOTE:''' The 'id' for the instance needs to be specified by you, e. g. maestro.01
+'''NOTE:''' The 'id' for the instance needs to be specified by you, e. g.; maestro.01
