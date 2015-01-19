@@ -1,6 +1,6 @@
 Today we have a limitation with the forj cli not having a provider fully implemented for private cloud, but this should be possible to bypass through the use of ''build.sh''. This article will help you setup a private infra project with info needed to boot into a private openstack based cloud.
 
-==The cloud.==
+==The cloud==
 ===Configure the private OpenStack based cloud.===
 * Login to openstack account and setup a keypair and new security group (i.e.; private).
 * Create a new network called private.
@@ -62,13 +62,13 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 | 35357 || Openstack NETWORK control || tcp
 |}
 
-==The box.==
-===OS.===
-Setup an fresh Ubuntu 12.04 system on your cloud account (private/public)
+==The box==
+===OS===
+Setup a fresh Ubuntu 12.04 system on your cloud account (private/public)
  $ sudo apt-get update -y
  $ sudo apt-get upgrade
 
-===Configure the proxy (optional).===
+===Configure the proxy (optional)===
 If you’re behind a proxy, setup your proxy environment.
  $ sudo -i
  _PROXY=http://web-proxy-pa.hpl.hp.com:8080
@@ -88,43 +88,43 @@ If you’re behind a proxy, setup your proxy environment.
    set +x
  fi
 
-===Install the software.===
+===Install the software needed===
 * Install Ruby and some other packages/tools
  $ sudo apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev -y
 * Install hpcloud cli
  $ sudo gem install hpcloud
 
-===Configure hpcloud cli.===
+===Configure hpcloud cli===
   $ hpcloud account:setup 'account_name' --userpass
 '''NOTE:''' The previous line will allow you to set your user name (later referred as: Your-HPCloud-Login) and password (later referred as: Your-HPCloud-Password) as the credentials used by hpcloud cli to connect to the cloud.
   $ hpcloud account:edit 'account_name' ssl_verify_peer=false
   $ hpcloud account:edit 'account_name' catalog_compute=nova catalog_networking=neutron catalog_block_storage=cinder
 '''NOTE:''' The previous line will allow you to set the compute, network and storage services in the box and match the ones in the cloud.
   $ hpcloud account:use 'account_name'
-===Run some hpcloud cli tests.===
+===Run some hpcloud cli tests===
   $ hpcloud images
   $ hpcloud flavors
   $ hpcloud servers
   $ hpcloud ipaddress
 
-===Setup the key.===
+===Setup the key===
 Put the pem file into ~/.ssh
  $ chmod 0600 ~/.ssh/'key_name'
 '''NOTE:''' The previous line will allow you to update the permissions to 0600, what is a must.
 
-===Checkout maestro's repo.===
+===Checkout maestro's repo===
  $ sudo apt-get install git -y
  $ git config --global http.sslVerify false
  $ git clone https://review.forj.io/p/forj-oss/maestro
 
-===Setup the credentials.===
+===Setup the credentials===
  $ export GITBRANCH=master
  $ mkdir -p ~/.cache/forj/
  $ echo "HPCLOUD_OS_USER='Your-HPCloud-Login' 
   HPCLOUD_OS_KEY='Your-HPCloud-Password'" | gzip | base64 -w0 > ~/.cache/forj/${GITBRANCH}.forj-13.5.g64
 '''NOTE:''' Here is where the credentials used by hpcloud cli to connect to the cloud are going to be stored.
 
-===Building your own private infra project (labs_infra).===
+===Building your own private infra project (labs_infra)===
 ====Directory structure====
   ./build
   ./build/boxes
@@ -136,7 +136,7 @@ Put the pem file into ~/.ssh
  ./build/boxes/maestro/maestro.box.master.env
  ./build/boxes/maestro/cloud-init/15-forj-fog.sh
 
-===Kick off a Forge.===
+===Kick off a Forge===
  $ cd ~/path/to/maestro/build
  $ bin/build.sh --build_ID maestro.'id' --box-name maestro \
                --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
