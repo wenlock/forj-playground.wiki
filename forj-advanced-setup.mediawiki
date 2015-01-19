@@ -1,42 +1,12 @@
-Today we have a limitation with the forj cli not having a provider fully implemented for private cloud, but this should be possible to bypass with older version of the cli build.sh code.  This article will help you setup a private infra project with info needed to boot into a private openstack based cloud.
+Today we have a limitation with the forj cli not having a provider fully implemented for private cloud, but this should be possible to bypass through the use of ''build.sh''. This article will help you setup a private infra project with info needed to boot into a private openstack based cloud.
 
-* Setup an fresh Ubuntu 12.04 system on your cloud account (private/public)
-* Install ruby1.9.1
-  $ apt-get -y update
-  $ sudo apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev git -y
-* Checkout the repos:
-  $ sudo apt-get update
-  $ sudo apt-get upgrade
-  $ sudo apt-get -y install vim git wget
-  $ git config --global http.sslVerify false
-  $ git clone https://review.forj.io/p/forj-oss/maestro
-  $ git clone https://review.forj.io/p/forj-oss/redstone
-* If you’re behind a proxy, setup your proxy environment
- sudo -i
- _PROXY=http://web-proxy-pa.hpl.hp.com:8080
- if [ -n "$_PROXY" ] && [ "$(grep -i http_proxy /etc/environment)" = "" ]
- then
-   set -x
-   echo "export HTTP_PROXY=$_PROXY
-   export http_proxy=$_PROXY
-   export HTTPS_PROXY=$_PROXY
-   export https_proxy=$_PROXY
-   export FTP_PROXY=$_PROXY
-   export no_proxy=localhost,127.0.0.1,10.0.0.1,169.254.169.254" >> /etc/environment
-   source /etc/environment
-   echo "Acquire::http::proxy \"$_PROXY\";
-   Acquire::https::proxy \"$_PROXY\";
-   Acquire::ftp::proxy \"$_PROXY\";"  >/etc/apt/apt.conf
-   set +x
- fi        
-
-* login to openstack account and setup a keypair and new security group (ie; private)
-* copy pem file from keypair to ~/.ssh/nova, update the permissions to 600
-  chmod 600 ~/.ssh/nova
-* login to openstack account and create a new network called private
-* create a private router called private-router
-* configure external network on new private network by adding ext-net, add interface to router
-* configure port rules :
+==The cloud==
+===Configure the private OpenStack based cloud.===
+* Login to openstack account and setup a keypair and new security group (ie; private).
+* Create a new network called private.
+* Create a private router called private-router.
+* Configure external network on new private network by adding ext-net, add interface to router.
+* Configure port rules:
 {| class="wikitable"
 |-
 ! Port !! usage !! protocol
@@ -91,68 +61,84 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 |-
 | 35357 || Openstack NETWORK control || tcp
 |}
-* We can install the forj cli with this command, this will also install an hpcloud cli:
-  $ sudo -E ruby1.9.1 -S gem install forj --version 1.0.1
-* Configure hpcloud cli, make sure to use account:edit to configure catalog names for cli, if using public cloud, this is not required.
-  $ hpcloud account:setup hplabs --userpass
-  $ hpcloud account:edit hplabs ssl_verify_peer=false
-  $ hpcloud account:edit hplabs catalog_compute=nova catalog_networking=neutron catalog_block_storage=cinder
-  $ hpcloud account:use hplabs
-* run some hpcloud cli test
+
+==The box==
+===OS===
+Setup an fresh Ubuntu 12.04 system on your cloud account (private/public)
+ $ sudo apt-get update -y
+ $ sudo apt-get upgrade
+
+===Configure the proxy (optional).===
+If you’re behind a proxy, setup your proxy environment.
+ $ sudo -i
+ _PROXY=http://web-proxy-pa.hpl.hp.com:8080
+ if [ -n "$_PROXY" ] && [ "$(grep -i http_proxy /etc/environment)" = "" ]
+ then
+   set -x
+   echo "export HTTP_PROXY=$_PROXY
+   export http_proxy=$_PROXY
+   export HTTPS_PROXY=$_PROXY
+   export https_proxy=$_PROXY
+   export FTP_PROXY=$_PROXY
+   export no_proxy=localhost,127.0.0.1,10.0.0.1,169.254.169.254" >> /etc/environment
+   source /etc/environment
+   echo "Acquire::http::proxy \"$_PROXY\";
+   Acquire::https::proxy \"$_PROXY\";
+   Acquire::ftp::proxy \"$_PROXY\";"  >/etc/apt/apt.conf
+   set +x
+ fi
+
+===Install the software.===
+* Install Ruby and some other packages/tools
+ $ sudo apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev -y
+* Install hpcloud cli
+ $ sudo gem install hpcloud
+
+===Configure hpcloud cli.===
+  $ hpcloud account:setup 'account_name' --userpass
+'''NOTE:''' The previous line will allow you to set your user name (later referred as: Your-HPCloud-Login) and password (later referred as: Your-HPCloud-Password) as the credentials used by hpcloud cli to connect to the cloud.
+  $ hpcloud account:edit 'account_name' ssl_verify_peer=false
+  $ hpcloud account:edit 'account_name' catalog_compute=nova catalog_networking=neutron catalog_block_storage=cinder
+'''NOTE:''' The previous line will allow you to set the compute, network and storage services in the box and match the ones in the cloud.
+  $ hpcloud account:use 'account_name'
+===Run some hpcloud cli tests.===
   $ hpcloud images
   $ hpcloud flavors
   $ hpcloud servers
   $ hpcloud ipaddress
-* add private keypair
-  $ hpcloud keypairs:private:add nova ~/.ssh/nova
 
-* configure a boot config file, see build/README.md
-  TODO: Gargola will be contributing some steps on setting up infra project.
+===Setup the key.===
+Put the pem file into ~/.ssh
+ $ chmod 0600 ~/.ssh/'key_name'
+'''NOTE:''' update the permissions to 0600.
 
-* setup a forge:
-  cd ~/git/maestro/build
-  bin/build.sh --build_ID maestro.02 --box-name maestro \
-               --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
-               --build-config box
-               --setBranch master
+===Checkout maestro's repo.===
+ $ sudo apt-get install git -y
+ $ git config --global http.sslVerify false
+ $ git clone https://review.forj.io/p/forj-oss/maestro
 
-'''-GARGOLA's Work in Progress-'''
-
-==Using ''build.sh'' to create Forges within cloud providers other than HP Helion Public Cloud==
-
-===Setup credentials===
+===Setup the credentials.===
  $ export GITBRANCH=master
  $ mkdir -p ~/.cache/forj/
  $ echo "HPCLOUD_OS_USER='Your-HPCloud-Login' 
   HPCLOUD_OS_KEY='Your-HPCloud-Password'" | gzip | base64 -w0 > ~/.cache/forj/${GITBRANCH}.forj-13.5.g64
+'''NOTE:''' Here is where the credentials used by hpcloud cli to connect to the cloud are going to be stored.
 
-===Configure hpcloud cli, make sure to use account:edit to configure catalog names for hpcloud cli.===
-  $ hpcloud account:setup 'account' --userpass
-'''NOTE:''' This line will allow you to set your user name (''Your-HPCloud-Login'') and password (''Your-HPCloud-Password'') as the credentials used by ''build.sh'' to connect to the cloud.
-  $ hpcloud account:edit 'account' ssl_verify_peer=false
-  $ hpcloud account:edit 'account' catalog_compute=nova catalog_networking=neutron catalog_block_storage=cinder
-  $ hpcloud account:use 'account'
-
-===Run some hpcloud cli tests===
-  $ hpcloud images
-  $ hpcloud flavors
-  $ hpcloud servers
-  $ hpcloud ipaddress
-
-===Building your own private <nowiki><labs_infra></nowiki> project===
-====<nowiki><labs_infra></nowiki> Directory structure====
+===Building your own private infra project (labs_infra).===
+====Directory structure====
   ./build
   ./build/boxes
   ./build/boxes/maestro
   ./build/boxes/maestro/cloud-init
 
-====<nowiki><labs_infra></nowiki> Files====
+====Files====
  ./build/boxes/maestro/README.md
  ./build/boxes/maestro/maestro.box.master.env
  ./build/boxes/maestro/cloud-init/15-forj-fog.sh
 
-===Kick off a Forge===
- $ cd ~/git/maestro/build
+===Kick off a Forge.===
+Make sure you have a copy of maestro's repo available.
+ $ cd ~/path/to/maestro/build
  $ bin/build.sh --build_ID maestro.'id' --box-name maestro \
                --build-conf-dir ~/git/labs_infra/build/boxes/maestro \
                --build-config box
