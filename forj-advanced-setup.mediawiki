@@ -120,8 +120,7 @@ Put the .pub and .pem files into ~/.hpcloud/keypairs
 ===Setup the credentials===
  $ export GITBRANCH=master
  $ mkdir -p ~/.cache/forj/
- $ echo "HPCLOUD_OS_USER='Your-HPCloud-Login' 
-  HPCLOUD_OS_KEY='Your-HPCloud-Password'" | gzip | base64 -w0 > ~/.cache/forj/${GITBRANCH}.forj-13.5.g64
+ $ echo "HPCLOUD_OS_USER='Your-HPCloud-Login' HPCLOUD_OS_KEY='Your-HPCloud-Password'" | gzip | base64 -w0 > ~/.cache/forj/${GITBRANCH}.forj-13.5.g64
 '''NOTE:''' Here is where the credentials used by hpcloud cli to connect to the cloud are going to be stored.
 
 ===Building your own private infra project (labs_infra)===
