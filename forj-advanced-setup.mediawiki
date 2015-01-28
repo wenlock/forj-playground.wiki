@@ -65,8 +65,8 @@ Today we have a limitation with the forj cli not having a provider fully impleme
 ==The box==
 ===OS===
 Setup a fresh Ubuntu 12.04 system on your cloud account (private/public)
- $ sudo apt-get update -y
- $ sudo apt-get upgrade
+ $ sudo -i apt-get update -y
+ $ sudo -i apt-get upgrade
 
 ===Configure the proxy (optional)===
 If you’re behind a proxy, setup your proxy environment.
