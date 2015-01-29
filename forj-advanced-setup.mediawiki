@@ -90,9 +90,9 @@ If you’re behind a proxy, setup your proxy environment.
 
 ===Install the software needed===
 * Install Ruby and some other packages/tools
- $ sudo apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev -y
+ $ sudo -i apt-get install ruby1.9.1 ruby1.9.1-dev rubygems1.9.1 build-essential libopenssl-ruby1.9.1 libssl-dev zlib1g-dev libxml2-dev libxslt-dev -y
 * Install hpcloud cli
- $ sudo gem install hpcloud
+ $ sudo -i gem install hpcloud
 
 ===Configure hpcloud cli===
   $ hpcloud account:setup 'account_name' --userpass
